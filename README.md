@@ -1,2 +1,2 @@
-# hoxygite-test
-Hoxygite · Maquette interactive d’un studio digital fictif
+# Hoxygite
+Maquette fictive en français, sans bibliothèque JavaScript. Ouvrir index.html dans un navigateur récent avec WebGL.
