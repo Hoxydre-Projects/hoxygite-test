@@ -6,6 +6,10 @@
 <meta name="description" content="Identité, sites et création digitale : choisissez parmi neuf services, comparez les budgets et préparez votre projet avec Hoxygite, studio fictif.">
 <meta name="theme-color" content="#060918"><meta property="og:title" content="Hoxygite • Tout le studio au bout du doigt"><meta property="og:description" content="Neuf métiers pour préparer le lancement ou la refonte de votre marque.">
 <link rel="stylesheet" href="style.css">
+<style>
+#accueil,#accueil::before,#accueil::after,#accueil .left,#accueil .left::before,#accueil .left::after{background:none!important;box-shadow:none!important}
+body:has(#accueil) #decor{background-image:none!important}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="mark" viewBox="0 0 36 36"><path fill="currentColor" d="M2 5 10 1v13l8-4v8l-8 4v9l-8 4zm32 26-8 4V22l-8 4v-8l8-4V5l8-4z"/><circle cx="18" cy="5" r="2.5" fill="currentColor"/></symbol></defs></svg>
@@ -61,8 +65,8 @@ function fallback(){gl=null;tiles.forEach((tile,i)=>{tile.button.classList.add('
 const quadVS=`attribute vec2 a;varying vec2 uv;void main(){uv=a*.5+.5;gl_Position=vec4(a,0.,1.);}`;
 const skyFS=`precision highp float;varying vec2 uv;uniform vec2 res,light,pointer;uniform float t,level,energy;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-void main(){vec2 p=(uv-light)*vec2(res.x/res.y,1.);float r=length(p);vec2 q=p+pointer*.024;float angle=atan(q.y,q.x);vec3 col=vec3(.018,.027,.069);col+=vec3(.025,.047,.115)*exp(-r*2.1);col+=vec3(.06,.032,.125)*exp(-length(p-vec2(.25,.18))*4.);col+=vec3(.022,.045,.09)*exp(-length(p+vec2(.22,.27))*5.);
-float rays=pow(max(0.,sin(angle*7.+.7*sin(angle*4.+t*.09)+t*.055)),9.);col+=vec3(.044,.035,.088)*rays*exp(-r*4.5)*smoothstep(.025,.18,r);
+void main(){vec2 p=(uv-light)*vec2(res.x/res.y,1.);float r=length(p);vec2 q=p+pointer*.024;float angle=atan(q.y,q.x);vec3 col=vec3(.018,.027,.069);if(level>.5){col+=vec3(.025,.047,.115)*exp(-r*2.1);col+=vec3(.06,.032,.125)*exp(-length(p-vec2(.25,.18))*4.);col+=vec3(.022,.045,.09)*exp(-length(p+vec2(.22,.27))*5.);
+float rays=pow(max(0.,sin(angle*7.+.7*sin(angle*4.+t*.09)+t*.055)),9.);col+=vec3(.044,.035,.088)*rays*exp(-r*4.5)*smoothstep(.025,.18,r);}
 for(int j=0;j<3;j++){float k=float(j);vec2 sp=(uv*vec2(res.x/res.y,1.)+pointer*.007*(k+1.)+vec2(t*.0012,t*.002)*(k+1.))*(45.+k*28.);vec2 id=floor(sp);float seed=hash(id);vec2 d=fract(sp)-vec2(hash(id+3.),hash(id+7.));float dust=1.-smoothstep(.0,.063,length(d));col+=vec3(.47,.56,.85)*dust*step(.965,seed)*(.35+.25*sin(t*.6+seed*100.));}
 float halo=.62*exp(-r*22.)+.12*exp(-r*6.);col+=vec3(1.,.48,.135)*halo*energy;col+=vec3(1.,.66,.29)*exp(-r*122.)*1.8*energy;col+=vec3(1.,.89,.69)*(1.-smoothstep(.003,.008,r))*energy;col+=vec3(.19,.09,.025)*exp(-abs(p.y)*550.-abs(p.x)*24.)*energy;
 col+=vec3(.008)*(hash(gl_FragCoord.xy)-.5);gl_FragColor=vec4(col,1.);}`;
@@ -84,7 +88,7 @@ if(mobile&&!final){x=W*.5;y=r.top+H*(stage===0?.273:stage===1?.226:.17);opacity=
 if(stage===4&&!mobile){x=W*.78;y=H*.25;opacity=.57}if(!mobile&&stage===5)x=W*.76;
 const rate=initial||mobile?1:ease;cx=mix(cx,x+mx*(mobile?5:17),rate);cy=mix(cy,y+my*(mobile?4:13),rate);
 const radius=mobile?Math.min(W*.34,H*(stage===0?.164:.128)):Math.min(W*(final?.26:.182),H*.32);const base=mobile?clamp(radius*.39,40,68):clamp(radius*.43,60,127);const energy=(final?.32:1)*opacity;
-if(gl){gl.disable(gl.BLEND);gl.useProgram(sky.p);let u=sky.u;gl.uniform2f(u.res,W,H);gl.uniform2f(u.light,cx/W,1-cy/H);gl.uniform2f(u.pointer,mx,my);gl.uniform1f(u.t,clock);gl.uniform1f(u.energy,energy);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.enable(gl.BLEND)}
+if(gl){gl.disable(gl.BLEND);gl.useProgram(sky.p);let u=sky.u;gl.uniform2f(u.res,W,H);gl.uniform2f(u.light,cx/W,1-cy/H);gl.uniform2f(u.pointer,mx,my);gl.uniform1f(u.t,clock);gl.uniform1f(u.level,stage);gl.uniform1f(u.energy,stage===0?0:energy);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.enable(gl.BLEND)}
 let interactive=stage<2&&opacity>.7;const draw=[];
 tiles.forEach((tile,i)=>{const row=Math.floor(i/3)-1,col=i%3-1;let a=i*Math.PI*2/9-Math.PI/2+clock*.047,z=Math.sin(a+.8)*.5+.5;let tx=Math.cos(a)*radius,ty=Math.sin(a)*radius*(mobile?.94:1.05);let size=base*(.83+.34*z),turn=Math.sin(a+clock*.15)*.16,tilt=.3;
 if(stage===1){const gap=mobile?Math.min(W*.235,H*.11):Math.min(radius*.72,W*.116);tx=col*gap;ty=row*gap;z=.65;size=gap*.72;turn=0;tilt=.08;if(i===chosen){size*=1.14;z=1;tx-=mobile?0:gap*.11;ty-=gap*.045}}
